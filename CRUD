@@ -1,1 +1,222 @@
+1.Main
+package in.main;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SbCrudApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SbCrudApplication.class, args);
+	}
+
+}
+2.Controller
+package in.main.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import in.main.model.Menu;
+import in.main.service.MenuService;
+
+@RestController
+@RequestMapping("/user")
+public class MenuController {
+	
+	@Autowired
+	private MenuService sevc;
+	
+//	1.CREATE PRODUCT
+	@PostMapping("/post")
+	public Menu AddProduct(@RequestBody Menu Prod) {
+		return sevc.createProduct(Prod);
+	}
+	
+//	2.READ PRODUCT
+	@GetMapping("/get")
+	public List<Menu> displayProduct(){
+		return sevc.showAllProdName();
+	}
+	
+//	3.UPDATE PRODUCT
+	@PutMapping("/update/{id}")
+	public Menu updateProduct(@PathVariable int id,@RequestBody Menu Prod) {
+		return sevc.updateId(id,Prod);	
+	}
+	
+//	4.DELETE PRODUCT
+	@DeleteMapping("/delete/{id}")
+	public String removeProduct(@PathVariable int id) {
+		sevc.deleteProd(id);
+		
+		return "YOUR PRODUCT WILL BE SEND";
+	}
+
+}
+
+3.Model
+package in.main.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table
+public class Menu {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private Integer id;
+	
+	@Column
+	private String productName;
+	@Column
+	private Long productPrice;
+	@Column
+	private Integer productQuantity;
+	
+	public Menu(Integer id, String productName, Long productPrice, Integer productQuantity) {
+        this.id = id;
+        this.productName = productName;
+        this.productPrice = productPrice;
+        this.productQuantity = productQuantity;
+    }
+	
+	public Menu() {
+		
+	}
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public Long getProductPrice() {
+        return productPrice;
+    }
+
+    public void setProductPrice(Long productPrice) {
+        this.productPrice = productPrice;
+    }
+
+    public Integer getProductQuantity() {
+        return productQuantity;
+    }
+
+    public void setProductQuantity(Integer productQuantity) {
+        this.productQuantity = productQuantity;
+    }
+    }
+4.Repo
+package in.main.repo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import in.main.model.Menu;
+
+public interface MenuRepo extends JpaRepository<Menu,Integer> {
+
+}
+5.Service
+package in.main.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import in.main.model.Menu;
+import in.main.repo.MenuRepo;
+
+@Service
+public class MenuService implements MenuServiceInterface {
+	
+	@Autowired
+	private MenuRepo repo; 
+
+	@Override
+	public Menu createProduct(Menu Prod) {
+		Prod.setId(null);
+		return repo.save(Prod);
+	}
+
+	@Override
+	public List<Menu> showAllProdName() {
+		return repo.findAll();
+	}
+
+	@Override
+	public Menu showId(int id) {
+		return repo.findById(id).orElse(null);
+	}
+
+	@Override
+	public Menu updateId(int id, Menu Prod) {
+		Menu done=repo.findById(id).orElse(null);
+		
+		done.setProductName(Prod.getProductName());
+		done.setProductPrice(Prod.getProductPrice());
+		done.setProductQuantity(Prod.getProductQuantity());
+		return repo.save(done);
+	}
+
+	@Override
+	public void deleteProd(int id) {
+		repo.deleteById(id);
+		
+	}
+
+}
+
+6.Service Interface.
+package in.main.service;
+
+import java.util.List;
+
+import in.main.model.Menu;
+
+public interface MenuServiceInterface {
+
+	Menu createProduct(Menu Prod);
+	
+	List<Menu> showAllProdName();
+	
+	Menu showId(int id);
+	
+	Menu updateId(int id,Menu Prod);
+	
+	void deleteProd(int id);
+
+}
+
+
+
+
+
 
